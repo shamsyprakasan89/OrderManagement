@@ -1,11 +1,53 @@
-@OrderManagement.API_HostAddress = http://localhost:5208
+@host = http://localhost:5208
 
-GET {{OrderManagement.API_HostAddress}}/openapi/v1.json
-Accept: application/json
+### Log in as admin (copy accessToken into @token below)
+# @name login
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "username": "admin", "password": "Admin123!" }
 
 ###
+@token = {{login.response.body.accessToken}}
 
-GET {{OrderManagement.API_HostAddress}}/weatherforecast/
-Accept: application/json
+### Who am I (protected)
+GET {{host}}/api/auth/me
+Authorization: Bearer {{token}}
 
-###
+### List: paging, filtering and sorting
+GET {{host}}/api/orders?page=1&pageSize=5&search=alice&status=Pending&sortBy=total&descending=false
+
+### Get one
+GET {{host}}/api/orders/1
+
+### Create (requires a token)
+POST {{host}}/api/orders
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "customerName": "Eve Adams",
+  "customerEmail": "eve@example.com",
+  "shippingAddress": "9 Elm St",
+  "items": [
+    { "productName": "Pen", "quantity": 3, "unitPrice": 1.50 },
+    { "productName": "Notebook", "quantity": 1, "unitPrice": 4.25 }
+  ]
+}
+
+### Update (requires a token)
+PUT {{host}}/api/orders/4
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "customerName": "Alice Johnson",
+  "customerEmail": "alice@example.com",
+  "shippingAddress": "12 Market St, Springfield",
+  "status": "Processing",
+  "items": [ { "productName": "HDMI Cable", "quantity": 3, "unitPrice": 14.99 } ]
+}
+
+### Delete (Admin role only)
+DELETE {{host}}/api/orders/4
+Authorization: Bearer {{token}}
