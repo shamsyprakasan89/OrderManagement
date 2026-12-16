@@ -1,0 +1,11 @@
+@OrderManagement.API_HostAddress = http://localhost:5208
+
+GET {{OrderManagement.API_HostAddress}}/openapi/v1.json
+Accept: application/json
+
+###
+
+GET {{OrderManagement.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
